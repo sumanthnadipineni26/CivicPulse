@@ -54,7 +54,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(cors -> cors.configurationSource(request -> {
                 var corsConfiguration = new org.springframework.web.cors.CorsConfiguration();
-                corsConfiguration.setAllowedOrigins(java.util.List.of("http://localhost:4200"));
+                corsConfiguration.setAllowedOrigins(java.util.List.of("http://localhost:4200", "http://localhost:4201"));
                 corsConfiguration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                 corsConfiguration.setAllowedHeaders(java.util.List.of("*"));
                 corsConfiguration.setAllowCredentials(true);
@@ -67,6 +67,7 @@ public class SecurityConfig {
                 // ── All HTML pages and static assets ──────────────────────
                 .requestMatchers(
                     "/",
+                    "/error",
                     "/index.html",
                     "/dashboard.html",
                     "/submit.html",

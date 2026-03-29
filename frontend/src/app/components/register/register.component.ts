@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
@@ -34,6 +35,40 @@ export class RegisterComponent {
       latitude: [null],
       longitude: [null]
     });
+
+    this.registerForm.get('role')?.valueChanges.subscribe((role: string) => {
+      this.applyRoleValidators(role);
+      this.error = null;
+    });
+
+    this.applyRoleValidators(this.registerForm.get('role')?.value || 'CITIZEN');
+  }
+
+  private applyRoleValidators(role: string) {
+    const normalizedRole = (role || 'CITIZEN').toUpperCase();
+    const phoneCtrl = this.registerForm.get('phone');
+    const departmentCtrl = this.registerForm.get('department');
+    const latitudeCtrl = this.registerForm.get('latitude');
+    const longitudeCtrl = this.registerForm.get('longitude');
+
+    if (normalizedRole === 'OFFICER') {
+      phoneCtrl?.setValidators([Validators.required]);
+      departmentCtrl?.setValidators([Validators.required]);
+      latitudeCtrl?.setValidators([Validators.required]);
+      longitudeCtrl?.setValidators([Validators.required]);
+    } else {
+      phoneCtrl?.clearValidators();
+      departmentCtrl?.clearValidators();
+      latitudeCtrl?.clearValidators();
+      longitudeCtrl?.clearValidators();
+      this.locationSuccess = false;
+      this.registerForm.patchValue({ latitude: null, longitude: null });
+    }
+
+    phoneCtrl?.updateValueAndValidity({ emitEvent: false });
+    departmentCtrl?.updateValueAndValidity({ emitEvent: false });
+    latitudeCtrl?.updateValueAndValidity({ emitEvent: false });
+    longitudeCtrl?.updateValueAndValidity({ emitEvent: false });
   }
 
   detectLocation() {
@@ -60,13 +95,30 @@ export class RegisterComponent {
 
   onSubmit() {
     if (this.registerForm.valid) {
+      const role = ((this.registerForm.value.role || 'CITIZEN') as string).toUpperCase();
+      const payload = {
+        ...this.registerForm.value,
+        role,
+        username: (this.registerForm.value.username || '').trim(),
+        email: (this.registerForm.value.email || '').trim().toLowerCase(),
+        phone: (this.registerForm.value.phone || '').trim(),
+        department: (this.registerForm.value.department || '').trim(),
+        latitude: this.registerForm.value.latitude ?? null,
+        longitude: this.registerForm.value.longitude ?? null
+      };
+
       this.loading = true;
-      this.authService.register(this.registerForm.value).subscribe({
+      this.error = null;
+      this.authService.register(payload).subscribe({
         next: () => {
           this.router.navigate(['/login']);
         },
-        error: (err) => {
-          this.error = 'Registration failed. Username might already exist.';
+        error: (err: HttpErrorResponse) => {
+          if (err.status === 0) {
+            this.error = 'Cannot connect to backend server on port 9090. Please ensure backend is running.';
+          } else {
+            this.error = err?.error?.error || err?.error?.message || err?.message || 'Registration failed. Please check your details and try again.';
+          }
           this.loading = false;
         }
       });

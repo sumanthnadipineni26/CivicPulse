@@ -48,6 +48,9 @@
             <div class="input-wrapper">
               <input type="text" id="phone" formControlName="phone" placeholder="Enter phone number">
             </div>
+            <small *ngIf="registerForm.get('phone')?.touched && registerForm.get('phone')?.invalid" class="error-msg">
+              Phone number is required for officer signup.
+            </small>
           </div>
 
           <div class="form-group">
@@ -58,6 +61,9 @@
                 <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
               </select>
             </div>
+            <small *ngIf="registerForm.get('department')?.touched && registerForm.get('department')?.invalid" class="error-msg">
+              Department is required for officer signup.
+            </small>
           </div>
 
           <div class="form-group">
@@ -67,6 +73,7 @@
               <span *ngIf="locating">Capturing...</span>
             </button>
             <p *ngIf="locationSuccess" class="success-text">Location captured! ({{registerForm.get('latitude')?.value | number:'1.2-2'}}, {{registerForm.get('longitude')?.value | number:'1.2-2'}})</p>
+            <small *ngIf="!locationSuccess" class="error-msg">Location is required for officer signup.</small>
           </div>
         </ng-container>
 

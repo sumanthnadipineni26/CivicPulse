@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "users")
+@Table(name = "user_accounts")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class User {
